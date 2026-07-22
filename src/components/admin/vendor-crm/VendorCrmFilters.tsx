@@ -1,10 +1,13 @@
 import type { VendorRecord } from "./types";
+import { getVendorCategoryName } from "@/lib/vendorCategories";
 
 interface VendorCrmFiltersProps {
   vendors: VendorRecord[];
   filters: {
     leadStage: string;
     verificationStatus: string;
+    category: string;
+    state: string;
     city: string;
     assignedTo: string;
     minQuality: string;
@@ -32,6 +35,8 @@ const verificationStatuses = ["Pending", "Approved", "Rejected", "Verified"];
 
 export default function VendorCrmFilters({ vendors, filters, onFiltersChange, onReset }: VendorCrmFiltersProps) {
   const assignedOptions = Array.from(new Set(vendors.map((vendor) => vendor.assignedTo).filter(Boolean))) as string[];
+  const categories = Array.from(new Set(vendors.map((vendor) => vendor.primaryCategory).filter(Boolean))) as string[];
+  const states = Array.from(new Set(vendors.map((vendor) => vendor.state).filter(Boolean))) as string[];
   const cities = Array.from(new Set(vendors.map((vendor) => vendor.city).filter(Boolean))) as string[];
 
   return (
@@ -47,6 +52,30 @@ export default function VendorCrmFilters({ vendors, filters, onFiltersChange, on
       </div>
 
       <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <label className="text-sm font-medium text-slate-700">
+          Category
+          <select value={filters.category} onChange={(event) => onFiltersChange({ category: event.target.value })} className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+            <option value="">All</option>
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {getVendorCategoryName(category)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="text-sm font-medium text-slate-700">
+          State
+          <select value={filters.state} onChange={(event) => onFiltersChange({ state: event.target.value })} className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+            <option value="">All</option>
+            {states.map((state) => (
+              <option key={state} value={state}>
+                {state}
+              </option>
+            ))}
+          </select>
+        </label>
+
         <label className="text-sm font-medium text-slate-700">
           Lead Stage
           <select value={filters.leadStage} onChange={(event) => onFiltersChange({ leadStage: event.target.value })} className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">

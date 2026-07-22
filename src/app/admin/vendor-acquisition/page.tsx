@@ -8,7 +8,6 @@ import { useAuth } from "@/hooks/useAuth";
 import VendorAcquisitionStats from "@/components/admin/vendor-acquisition/VendorAcquisitionStats";
 import CityPipelineCard from "@/components/admin/vendor-acquisition/CityPipelineCard";
 import VendorOperationsTable from "@/components/admin/vendor-acquisition/VendorOperationsTable";
-import SeedDemoVendorsButton from "@/components/admin/vendor-acquisition/SeedDemoVendorsButton";
 import type { VendorAcquisitionRecord } from "@/components/admin/vendor-acquisition/types";
 
 const cityList = ["Delhi", "Noida", "Gurugram", "Ghaziabad", "Faridabad", "Lucknow", "Jaipur", "Chandigarh"];
@@ -69,7 +68,7 @@ export default function VendorAcquisitionPage() {
     }).length;
 
     const pendingKyc = vendors.filter((vendor) => (vendor.verificationStatus || "Pending") === "Pending").length;
-    const documentsPending = vendors.filter((vendor) => !vendor.documents?.menuPdf || !vendor.documents?.fssai || !vendor.documents?.gst).length;
+    const documentsPending = vendors.filter((vendor) => !vendor.documents?.logo || (!vendor.documents?.kitchenPhotos?.length && !vendor.documents?.foodPhotos?.length)).length;
     const verificationCallsDue = vendors.filter((vendor) => vendor.nextFollowUpDate).length;
     const approvedVendors = vendors.filter((vendor) => vendor.verificationStatus === "Approved" || vendor.verificationStatus === "Verified").length;
     const publishedVendors = vendors.filter((vendor) => vendor.leadStage === "Published" || vendor.verificationStatus === "Published").length;
@@ -128,7 +127,6 @@ export default function VendorAcquisitionPage() {
               <h1 className="mt-2 text-3xl font-semibold text-slate-900">Ops-ready vendor onboarding overview</h1>
               <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">Monitor vendor leads across cities, track KYC readiness, and keep the acquisition team aligned with follow-up actions.</p>
             </div>
-            <SeedDemoVendorsButton onCompleted={fetchVendors} />
           </div>
         </div>
 

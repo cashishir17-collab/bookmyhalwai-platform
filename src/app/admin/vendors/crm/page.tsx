@@ -15,6 +15,8 @@ import { calculateVendorQualityScore } from "@/components/admin/vendor-crm/Vendo
 const initialFilters = {
   leadStage: "",
   verificationStatus: "",
+  category: "",
+  state: "",
   city: "",
   assignedTo: "",
   minQuality: "",
@@ -80,6 +82,8 @@ export default function VendorCrmPage() {
       const profileCompletion = Number(vendor.profileCompletion || 0);
       const matchLeadStage = filters.leadStage ? leadStage === filters.leadStage : true;
       const matchVerificationStatus = filters.verificationStatus ? verificationStatus === filters.verificationStatus : true;
+      const matchCategory = filters.category ? (vendor.primaryCategory || "") === filters.category : true;
+      const matchState = filters.state ? (vendor.state || "") === filters.state : true;
       const matchCity = filters.city ? (vendor.city || "") === filters.city : true;
       const matchAssigned = filters.assignedTo ? (vendor.assignedTo || "") === filters.assignedTo : true;
       const matchMinQuality = filters.minQuality ? qualityScore >= Number(filters.minQuality) : true;
@@ -90,6 +94,8 @@ export default function VendorCrmPage() {
       return (
         matchLeadStage &&
         matchVerificationStatus &&
+        matchCategory &&
+        matchState &&
         matchCity &&
         matchAssigned &&
         matchMinQuality &&

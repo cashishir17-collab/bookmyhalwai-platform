@@ -1,18 +1,44 @@
 import Link from "next/link";
-import { useState } from "react";
-import { doc, updateDoc } from "firebase/firestore";
+import { useEffect, useState } from "react";
+import { collection, doc, getDocs, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { VendorAcquisitionRecord } from "./types";
+import { getVendorCategoryName } from "@/lib/vendorCategories";
 
 interface VendorOperationsTableProps {
   vendors: VendorAcquisitionRecord[];
   onUpdated: () => void;
 }
 
-const executiveOptions = ["Unassigned", "Asha", "Rohan", "Neha", "Kunal"];
-
 export default function VendorOperationsTable({ vendors, onUpdated }: VendorOperationsTableProps) {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [executiveOptions, setExecutiveOptions] = useState<string[]>(["Unassigned"]);
+
+  useEffect(() => {
+    const loadExecutives = async () => {
+      if (!db) {
+        setExecutiveOptions(["Unassigned"]);
+        return;
+      }
+
+      const usersSnapshot = await getDocs(collection(db, "users"));
+      const options = usersSnapshot.docs
+        .map((userDoc) => {
+          const data = userDoc.data() as { role?: string; displayName?: string; email?: string };
+          const role = (data.role || "").toLowerCase();
+          const isSalesRole = role.includes("sales") || role === "admin";
+          if (!isSalesRole) {
+            return "";
+          }
+          return data.displayName || data.email || userDoc.id;
+        })
+        .filter(Boolean) as string[];
+
+      setExecutiveOptions(["Unassigned", ...Array.from(new Set(options)).sort((left, right) => left.localeCompare(right))]);
+    };
+
+    void loadExecutives();
+  }, []);
 
   const markFollowUpDone = async (vendor: VendorAcquisitionRecord) => {
     if (!db) return;
@@ -34,6 +60,7 @@ export default function VendorOperationsTable({ vendors, onUpdated }: VendorOper
     try {
       await updateDoc(doc(db, "vendors", vendor.id), {
         assignedTo: executive,
+        assignedSalesExecutiveId: executive === "Unassigned" ? "" : executive,
         updatedAt: new Date(),
       });
       onUpdated();
@@ -53,10 +80,13 @@ export default function VendorOperationsTable({ vendors, onUpdated }: VendorOper
           <tr>
             <th className="px-4 py-3 font-semibold">Business Name</th>
             <th className="px-4 py-3 font-semibold">Owner</th>
+            <th className="px-4 py-3 font-semibold">Category</th>
+            <th className="px-4 py-3 font-semibold">State</th>
             <th className="px-4 py-3 font-semibold">City</th>
             <th className="px-4 py-3 font-semibold">Mobile</th>
             <th className="px-4 py-3 font-semibold">Lead Stage</th>
             <th className="px-4 py-3 font-semibold">Verification</th>
+            <th className="px-4 py-3 font-semibold">Publication</th>
             <th className="px-4 py-3 font-semibold">Profile</th>
             <th className="px-4 py-3 font-semibold">Quality</th>
             <th className="px-4 py-3 font-semibold">Assigned To</th>
@@ -69,10 +99,13 @@ export default function VendorOperationsTable({ vendors, onUpdated }: VendorOper
             <tr key={vendor.id} className="border-t border-slate-200 align-top">
               <td className="px-4 py-3 font-semibold text-slate-900">{vendor.businessName || "Unnamed Vendor"}</td>
               <td className="px-4 py-3 text-slate-600">{vendor.ownerName || "—"}</td>
+              <td className="px-4 py-3 text-slate-600">{getVendorCategoryName(vendor.primaryCategory)}</td>
+              <td className="px-4 py-3 text-slate-600">{vendor.state || "—"}</td>
               <td className="px-4 py-3 text-slate-600">{vendor.city || "—"}</td>
               <td className="px-4 py-3 text-slate-600">{vendor.mobile || vendor.phone || "—"}</td>
               <td className="px-4 py-3 text-slate-600">{vendor.leadStage || "Registered"}</td>
               <td className="px-4 py-3 text-slate-600">{vendor.verificationStatus || "Pending"}</td>
+              <td className="px-4 py-3 text-slate-600">{vendor.publicationStatus || "Unpublished"}</td>
               <td className="px-4 py-3 text-slate-600">{vendor.profileCompletion || 0}%</td>
               <td className="px-4 py-3 text-slate-600">{vendor.qualityScore || 0}</td>
               <td className="px-4 py-3 text-slate-600">

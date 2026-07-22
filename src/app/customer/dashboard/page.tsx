@@ -48,7 +48,7 @@ export default function CustomerDashboardPage() {
       { title: "Upcoming Bookings", value: upcoming, description: "Events in progress", accent: "orange" as const },
       { title: "Pending Requests", value: pending, description: "Awaiting approval", accent: "violet" as const },
       { title: "Completed Events", value: completed, description: "Past celebrations", accent: "emerald" as const },
-      { title: "Saved Caterers", value: 0, description: "Coming soon", accent: "blue" as const },
+      { title: "Saved Vendors", value: 0, description: "Coming soon", accent: "blue" as const },
     ];
   }, [bookings]);
 
@@ -104,8 +104,8 @@ export default function CustomerDashboardPage() {
           <div className="section-shell rounded-[2rem] p-8">
             <h2 className="text-2xl font-semibold text-slate-900">Quick Actions</h2>
             <div className="mt-6 space-y-3">
-              <Link href="/caterers" className="block rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-[#0F172A]">
-                Find Caterers
+              <Link href="/vendors" className="block rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-[#0F172A]">
+                Find Vendors
               </Link>
               <Link href="/customer/bookings" className="block rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-[#0F172A]">
                 My Bookings

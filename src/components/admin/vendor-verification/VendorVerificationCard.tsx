@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { VendorVerificationRecord } from "./types";
 import { toDateValue } from "@/lib/vendorVerification";
+import { getVendorCategoryName } from "@/lib/vendorCategories";
 
 interface VendorVerificationCardProps {
   vendor: VendorVerificationRecord;
@@ -24,6 +25,8 @@ export default function VendorVerificationCard({ vendor }: VendorVerificationCar
       </div>
 
       <div className="mt-4 grid gap-2 text-sm text-slate-600 sm:grid-cols-2">
+        <p>Category: {getVendorCategoryName(vendor.primaryCategory)}</p>
+        <p>State: {vendor.state || "—"}</p>
         <p>City: {vendor.city || "—"}</p>
         <p>Mobile: {vendor.mobile || "—"}</p>
         <p>Registration No: {vendorRegistrationNumber}</p>
@@ -36,6 +39,7 @@ export default function VendorVerificationCard({ vendor }: VendorVerificationCar
         <span>Profile: {vendor.profileCompletion || 0}%</span>
         <span>Quality: {vendor.qualityScore || 0}/100</span>
         <span>Lead: {vendor.leadStage || "Registered"}</span>
+        <span>Publication: {vendor.publicationStatus || "Unpublished"}</span>
       </div>
 
       <div className="mt-5 flex flex-wrap gap-3">

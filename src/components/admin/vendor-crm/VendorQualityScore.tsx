@@ -8,9 +8,12 @@ export function calculateProfileCompletion(vendor: Partial<VendorRecord>) {
     vendor.mobile,
     vendor.whatsapp,
     vendor.email,
-    vendor.fssai,
-    vendor.gst,
+    vendor.fssai || vendor.documents?.fssai,
+    vendor.gst || vendor.gstNumber || vendor.documents?.gst,
     vendor.yearsExperience,
+    vendor.primaryCategory,
+    vendor.categories?.length,
+    vendor.serviceTypes?.length,
     vendor.documents?.logo,
     vendor.documents?.kitchenPhotos?.length,
     vendor.documents?.foodPhotos?.length,
@@ -28,14 +31,14 @@ export function calculateProfileCompletion(vendor: Partial<VendorRecord>) {
 
 export function calculateVendorQualityScore(vendor: Partial<VendorRecord>) {
   const profileCompletion = calculateProfileCompletion(vendor);
-  const fssaiPresent = Boolean(vendor.fssai);
-  const gstPresent = Boolean(vendor.gst);
+  const fssaiPresent = Boolean(vendor.fssai || vendor.documents?.fssai);
+  const gstPresent = Boolean(vendor.gst || vendor.gstNumber || vendor.documents?.gst);
   const photosUploaded = Boolean(
     (vendor.documents?.kitchenPhotos?.length ?? 0) > 0 ||
       (vendor.documents?.foodPhotos?.length ?? 0) > 0 ||
       (vendor.documents?.staffPhotos?.length ?? 0) > 0,
   );
-  const menuUploaded = Boolean(vendor.documents?.menuPdf);
+  const menuUploaded = Boolean(vendor.documents?.menuPdf || vendor.uploadedFiles?.brochure);
   const socialLinksPresent = Boolean(
     vendor.social?.instagram || vendor.social?.facebook || vendor.social?.website,
   );

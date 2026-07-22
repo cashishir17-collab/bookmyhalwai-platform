@@ -68,7 +68,7 @@ export default function BookingCheckout({
         customerId: user?.uid || "guest",
         vendorId: catererId,
         catererId,
-        catererName: catererName || catererId || "Selected Caterer",
+        catererName: catererName || catererId || "Selected Vendor",
         packageName,
         eventDate,
         guests,
@@ -93,7 +93,7 @@ export default function BookingCheckout({
         bookingId: bookingRef.id,
         type: "booking_created",
         title: "Booking requested",
-        message: `Your booking request for ${catererName || catererId || "the selected caterer"} is pending review.`,
+        message: `Your booking request for ${catererName || catererId || "the selected vendor"} is pending review.`,
       });
 
       setBookingConfirmed(true);

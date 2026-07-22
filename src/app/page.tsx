@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CircleCheckBig, MapPin, ShieldCheck, Sparkles, UsersRound } from "lucide-react";
+import type { ComponentType } from "react";
+import { ArrowRight, BadgeCheck, CakeSlice, CarFront, CircleCheckBig, ClipboardList, Coffee, Flower2, Gem, Hotel, Mail, MapPin, Music, ShieldCheck, Sparkles, TentTree, UsersRound } from "lucide-react";
+import { vendorCategories } from "@/lib/vendorCategories";
 
 export const metadata: Metadata = {
-  title: "BookMyHalwai | Premium Catering Marketplace",
-  description: "BookMyHalwai connects celebrations with verified premium halwais and professional caterers across India.",
+  title: "BookMyHalwai | Wedding & Event Services Marketplace",
+  description: "BookMyHalwai connects celebrations with verified wedding and event-service vendors across India.",
 };
 
 const trustItems = [
@@ -102,6 +104,20 @@ const experienceGallery = [
   },
 ];
 
+const categoryIcons: Record<string, ComponentType<{ className?: string }>> = {
+  caterers: UsersRound,
+  "wedding-planners": ClipboardList,
+  florists: Flower2,
+  "cakes-desserts": CakeSlice,
+  "bands-djs-live-artists": Music,
+  invitations: Mail,
+  "event-rentals": TentTree,
+  "transport-services": CarFront,
+  "attire-jewellery": Gem,
+  "guest-accommodation": Hotel,
+  "beverage-services": Coffee,
+};
+
 export default function Home() {
   return (
     <main className="page-shell min-h-screen text-[#11233D]">
@@ -109,14 +125,14 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
           <div className="section-shell luxury-ring rounded-[2rem] p-8 sm:p-10 lg:p-12">
             <p className="type-label text-[#0F6456]">Premium Wedding & Hospitality Marketplace</p>
-            <h1 className="type-display mt-4 max-w-2xl text-[#0B1830]">Find the Perfect Halwai for Every Celebration</h1>
+            <h1 className="type-display mt-4 max-w-2xl text-[#0B1830]">Find the Perfect Vendor for Every Celebration</h1>
             <p className="type-body-lg mt-6 max-w-xl text-[#3A4D64]">
-              Discover verified catering partners trusted for weddings, festive gatherings, and milestone events. Designed to bring premium hospitality standards to every booking.
+              Discover verified wedding and event-service partners trusted for milestone celebrations. Designed to bring premium hospitality standards to every booking.
             </p>
 
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link href="/caterers" className="btn btn-primary btn-lg type-button w-full sm:w-auto">
-                Find Caterers
+              <Link href="/vendors" className="btn btn-primary btn-lg type-button w-full sm:w-auto">
+                Find Vendors
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href="/vendor/register" className="btn btn-outline btn-lg type-button w-full sm:w-auto">
@@ -156,12 +172,12 @@ export default function Home() {
 
               <div className="mt-8 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-[rgba(255,255,255,0.15)] bg-[rgba(10,20,35,0.88)] p-4 backdrop-blur-sm">
-                  <p className="text-xs uppercase tracking-[0.14em] text-[#FFFFFF]">Wedding Catering</p>
-                  <p className="mt-2 text-sm font-semibold text-[rgba(255,255,255,0.92)]">Signature menus and live counters for destination-style celebrations.</p>
+                  <p className="text-xs uppercase tracking-[0.14em] text-[#FFFFFF]">Wedding Services</p>
+                  <p className="mt-2 text-sm font-semibold text-[rgba(255,255,255,0.92)]">Trusted planners, decorators, caterers, and entertainment teams for seamless celebrations.</p>
                 </div>
                 <div className="rounded-2xl border border-[rgba(255,255,255,0.15)] bg-[rgba(10,20,35,0.88)] p-4 backdrop-blur-sm">
-                  <p className="text-xs uppercase tracking-[0.14em] text-[#FFFFFF]">Professional Chefs</p>
-                  <p className="mt-2 text-sm font-semibold text-[rgba(255,255,255,0.92)]">Trusted halwais and hospitality teams for flawless execution.</p>
+                  <p className="text-xs uppercase tracking-[0.14em] text-[#FFFFFF]">Verified Professionals</p>
+                  <p className="mt-2 text-sm font-semibold text-[rgba(255,255,255,0.92)]">Verified vendors across categories, locations, and budgets.</p>
                 </div>
               </div>
             </div>
@@ -191,8 +207,36 @@ export default function Home() {
       <section className="px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 text-center">
+            <p className="type-label text-[#0F6456]">Service Categories</p>
+            <h2 className="type-h2 mt-3 text-[#0B1830]">Find Vendors by Category</h2>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {vendorCategories.map((category) => {
+              const Icon = categoryIcons[category.slug] || UsersRound;
+              return (
+                <Link
+                  key={category.slug}
+                  href={`/vendors?category=${category.slug}`}
+                  className="premium-card rounded-3xl p-5 transition hover:-translate-y-1"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EEF5F3] text-[#0F6456]">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 font-serif text-lg text-[#0B1830]">{category.displayName}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#51657D]">{category.shortDescription}</p>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-8 text-center">
             <p className="type-label text-[#0F6456]">Celebration Photography</p>
-            <h2 className="type-h2 mt-3 text-[#0B1830]">Premium Catering Moments Across Event Types</h2>
+            <h2 className="type-h2 mt-3 text-[#0B1830]">Premium Event Experiences Across Categories</h2>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -275,7 +319,7 @@ export default function Home() {
               className="hero-heading mt-4 max-w-3xl font-serif text-4xl font-semibold leading-tight sm:text-5xl"
               style={{ textShadow: "0 2px 12px rgba(0,0,0,0.45)" }}
             >
-              Ready to Grow Your Catering Business?
+              Ready to Grow Your Event Services Business?
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-[rgba(255,255,255,0.92)] sm:text-base">
               Join a premium marketplace crafted for trusted hospitality brands and celebration-focused customer discovery.

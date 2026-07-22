@@ -59,15 +59,39 @@ export function mapVendorRegistrationToVerificationRecord(id: string, rawData: u
         ? id
         : undefined;
 
+  const primaryCategory =
+    typeof data.primaryCategory === "string"
+      ? data.primaryCategory
+      : typeof data.categorySlug === "string"
+        ? data.categorySlug
+        : "caterers";
+
+  const categories = Array.isArray(data.categories)
+    ? data.categories.filter((item): item is string => typeof item === "string" && Boolean(item.trim()))
+    : [primaryCategory];
+
   return {
     id,
     ...data,
     registrationNumber,
+    primaryCategory,
+    categorySlug: primaryCategory,
+    categories,
+    serviceTypes: Array.isArray(data.serviceTypes)
+      ? data.serviceTypes.filter((item): item is string => typeof item === "string")
+      : [],
+    categorySpecificDetails: isObject(data.categorySpecificDetails) ? data.categorySpecificDetails : {},
     documents,
     social,
     bank,
     verificationStatus: typeof data.verificationStatus === "string" ? data.verificationStatus : "Pending",
     leadStage: typeof data.leadStage === "string" ? data.leadStage : "Registered",
+    publicationStatus:
+      typeof data.publicationStatus === "string"
+        ? data.publicationStatus
+        : data.leadStage === "Published"
+          ? "Published"
+          : "Unpublished",
     profileCompletion: typeof data.profileCompletion === "number" ? data.profileCompletion : 0,
     createdAt: data.createdAt,
   } as VendorVerificationRecord;

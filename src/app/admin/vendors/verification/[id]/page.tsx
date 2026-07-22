@@ -11,6 +11,7 @@ import VerificationChecklist from "@/components/admin/vendor-verification/Verifi
 import DocumentPreview from "@/components/admin/vendor-verification/DocumentPreview";
 import VerificationTimeline from "@/components/admin/vendor-verification/VerificationTimeline";
 import type { VerificationChecklistItem, VendorVerificationRecord } from "@/components/admin/vendor-verification/types";
+import { getVendorCategoryName } from "@/lib/vendorCategories";
 
 interface TimelineEntry {
   id: string;
@@ -87,22 +88,22 @@ export default function VendorVerificationDetailPage() {
       },
       {
         id: "fssai",
-        label: "FSSAI certificate",
-        status: vendor.documents?.fssai ? "Approved" : "Needs Re-upload",
+        label: "Regulatory document (if applicable)",
+        status: vendor.documents?.fssai || vendor.documents?.license ? "Approved" : "Pending",
       },
       {
         id: "gst",
-        label: "GST certificate",
+        label: "GST document (optional)",
         status: vendor.documents?.gst ? "Approved" : "Pending",
       },
       {
         id: "menu",
-        label: "Menu PDF",
-        status: vendor.documents?.menuPdf ? "Approved" : "Needs Re-upload",
+        label: "Brochure / profile deck",
+        status: vendor.documents?.menuPdf ? "Approved" : "Pending",
       },
       {
         id: "photos",
-        label: "Kitchen / food / staff photos",
+        label: "Portfolio photos",
         status: (vendor.documents?.kitchenPhotos?.length || 0) + (vendor.documents?.foodPhotos?.length || 0) + (vendor.documents?.staffPhotos?.length || 0) > 0 ? "Approved" : "Pending",
       },
       {
@@ -114,6 +115,11 @@ export default function VendorVerificationDetailPage() {
         id: "bank",
         label: "Bank details",
         status: vendor.bank?.accountHolder && vendor.bank?.bank && vendor.bank?.accountNumber && vendor.bank?.ifsc ? "Approved" : "Pending",
+      },
+      {
+        id: "categoryDetails",
+        label: "Category-specific details",
+        status: vendor.categorySpecificDetails && Object.keys(vendor.categorySpecificDetails).length > 0 ? "Approved" : "Pending",
       },
     ];
   }, [vendor]);
@@ -130,11 +136,13 @@ export default function VendorVerificationDetailPage() {
       if (action === "Approve") {
         actionUpdates.verificationStatus = "Approved";
         actionUpdates.leadStage = "Approved";
+        actionUpdates.publicationStatus = vendor.publicationStatus || "Unpublished";
         actionUpdates.reason = "";
         actionUpdates.profileCompletion = Math.max(vendor.profileCompletion || 0, 90);
       } else if (action === "Reject") {
         actionUpdates.verificationStatus = "Rejected";
         actionUpdates.leadStage = "Rejected";
+        actionUpdates.publicationStatus = "Unpublished";
         actionUpdates.reason = normalizedReason;
       } else if (action === "Request Documents") {
         actionUpdates.verificationStatus = "Pending";
@@ -143,6 +151,11 @@ export default function VendorVerificationDetailPage() {
       } else if (action === "Publish") {
         actionUpdates.verificationStatus = "Approved";
         actionUpdates.leadStage = "Published";
+        actionUpdates.publicationStatus = "Published";
+        actionUpdates.reason = "";
+      } else if (action === "Unpublish") {
+        actionUpdates.leadStage = vendor.leadStage === "Published" ? "Approved" : vendor.leadStage;
+        actionUpdates.publicationStatus = "Unpublished";
         actionUpdates.reason = "";
       }
 
@@ -213,7 +226,16 @@ export default function VendorVerificationDetailPage() {
                   <h2 className="text-2xl font-semibold text-slate-900">Verification Checklist</h2>
                   <p className="mt-2 text-sm text-slate-500">Apply a consistent review standard before publishing the vendor.</p>
                 </div>
-                <span className="rounded-full bg-orange-100 px-3 py-1 text-sm font-semibold text-orange-700">{vendor.verificationStatus || "Pending"}</span>
+                <div className="flex flex-wrap gap-2">
+                  <span className="rounded-full bg-orange-100 px-3 py-1 text-sm font-semibold text-orange-700">{vendor.verificationStatus || "Pending"}</span>
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">{vendor.publicationStatus || "Unpublished"}</span>
+                </div>
+              </div>
+              <div className="mt-4 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 sm:grid-cols-2">
+                <p><span className="font-semibold">Category:</span> {getVendorCategoryName(vendor.primaryCategory)}</p>
+                <p><span className="font-semibold">Additional Categories:</span> {vendor.categories?.map((item) => getVendorCategoryName(item)).join(", ") || "—"}</p>
+                <p><span className="font-semibold">State:</span> {vendor.state || "—"}</p>
+                <p><span className="font-semibold">City:</span> {vendor.city || "—"}</p>
               </div>
               <div className="mt-6">
                 <VerificationChecklist items={checklist} />
@@ -225,8 +247,20 @@ export default function VendorVerificationDetailPage() {
               <div className="mt-6 grid gap-4 md:grid-cols-2">
                 <DocumentPreview label="FSSAI" value={vendor.documents?.fssai} type="certificate" />
                 <DocumentPreview label="GST" value={vendor.documents?.gst} type="certificate" />
-                <DocumentPreview label="Menu PDF" value={vendor.documents?.menuPdf} type="menu" />
+                <DocumentPreview label="Brochure / Menu" value={vendor.documents?.menuPdf} type="brochure" />
+                <DocumentPreview label="License" value={vendor.documents?.license} type="certificate" />
                 <DocumentPreview label="Logo" value={vendor.documents?.logo} type="image" />
+              </div>
+            </div>
+
+            <div className="section-shell rounded-[2rem] p-8">
+              <h2 className="text-2xl font-semibold text-slate-900">Category-Specific Details</h2>
+              <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                {vendor.categorySpecificDetails && Object.keys(vendor.categorySpecificDetails).length > 0 ? (
+                  <pre className="overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(vendor.categorySpecificDetails, null, 2)}</pre>
+                ) : (
+                  <p>No category-specific details provided.</p>
+                )}
               </div>
             </div>
           </div>
@@ -242,6 +276,7 @@ export default function VendorVerificationDetailPage() {
                     <option value="Request Documents">Request Documents</option>
                     <option value="Reject">Reject</option>
                     <option value="Publish">Publish</option>
+                    <option value="Unpublish">Unpublish</option>
                   </select>
                 </label>
                 <label className="block text-sm font-medium text-slate-700">

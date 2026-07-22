@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 const navItems = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
-  { label: "Find Caterers", href: "/caterers" },
+  { label: "Find Vendors", href: "/vendors" },
   { label: "Become a Partner", href: "/vendor/register" },
   { label: "Contact", href: "/contact" },
 ];
@@ -55,7 +55,7 @@ export default function Header() {
               Halwai
             </span>
             <span className="mt-0.5 block text-[0.62rem] font-semibold uppercase tracking-[0.28em] text-[#49607A] sm:text-[0.64rem]">
-              Premium Catering Marketplace
+              Wedding & Event Marketplace
             </span>
           </span>
         </Link>

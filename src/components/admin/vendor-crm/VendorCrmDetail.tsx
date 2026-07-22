@@ -6,6 +6,7 @@ import { db } from "@/lib/firebase";
 import type { VendorRecord, VendorTimelineEntry } from "./types";
 import VendorQualityScore, { calculateVendorQualityScore } from "./VendorQualityScore";
 import VendorTimeline from "./VendorTimeline";
+import { getVendorCategoryName } from "@/lib/vendorCategories";
 
 interface VendorCrmDetailProps {
   vendor: VendorRecord;
@@ -131,6 +132,9 @@ export default function VendorCrmDetail({ vendor, onUpdated, currentUser }: Vend
           <h3 className="text-lg font-semibold text-slate-900">Business Details</h3>
           <div className="mt-4 space-y-2 text-sm text-slate-600">
             <p><span className="font-semibold text-slate-700">Owner:</span> {localVendor.ownerName || "—"}</p>
+            <p><span className="font-semibold text-slate-700">Category:</span> {getVendorCategoryName(localVendor.primaryCategory)}</p>
+            <p><span className="font-semibold text-slate-700">Additional Categories:</span> {localVendor.categories?.map((item) => getVendorCategoryName(item)).join(", ") || "—"}</p>
+            <p><span className="font-semibold text-slate-700">State:</span> {localVendor.state || "—"}</p>
             <p><span className="font-semibold text-slate-700">City:</span> {localVendor.city || "—"}</p>
             <p><span className="font-semibold text-slate-700">Mobile:</span> {localVendor.mobile || "—"}</p>
             <p><span className="font-semibold text-slate-700">WhatsApp:</span> {localVendor.whatsapp || "—"}</p>
@@ -168,6 +172,14 @@ export default function VendorCrmDetail({ vendor, onUpdated, currentUser }: Vend
               </select>
             </label>
             <label className="block font-medium text-slate-700">
+              Publication Status
+              <select value={localVendor.publicationStatus || "Unpublished"} onChange={(event) => saveField({ publicationStatus: event.target.value })} className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                {['Unpublished', 'Published'].map((status) => (
+                  <option key={status} value={status}>{status}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block font-medium text-slate-700">
               Assigned To
               <input value={localVendor.assignedTo || ""} onChange={(event) => saveField({ assignedTo: event.target.value })} className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm" placeholder="Ops lead" />
             </label>
@@ -183,8 +195,11 @@ export default function VendorCrmDetail({ vendor, onUpdated, currentUser }: Vend
         <div className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
           <h3 className="text-lg font-semibold text-slate-900">Service & Pricing</h3>
           <div className="mt-4 space-y-2 text-sm text-slate-600">
+            <p><span className="font-semibold text-slate-700">Service Types:</span> {localVendor.serviceTypes?.join(", ") || "—"}</p>
             <p><span className="font-semibold text-slate-700">Services:</span> {localVendor.services ? Object.entries(localVendor.services).filter(([, value]) => Boolean(value)).map(([key]) => key).join(", ") : "—"}</p>
+            <p><span className="font-semibold text-slate-700">Starting Price:</span> {typeof localVendor.startingPrice === "number" ? `₹${localVendor.startingPrice}` : "—"}</p>
             <p><span className="font-semibold text-slate-700">Pricing:</span> {localVendor.pricing ? JSON.stringify(localVendor.pricing) : "—"}</p>
+            <p><span className="font-semibold text-slate-700">Category Details:</span> {localVendor.categorySpecificDetails ? JSON.stringify(localVendor.categorySpecificDetails) : "—"}</p>
           </div>
         </div>
 

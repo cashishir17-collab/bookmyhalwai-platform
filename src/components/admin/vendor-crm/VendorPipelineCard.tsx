@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { VendorRecord } from "./types";
 import VendorQualityScore, { calculateProfileCompletion, calculateVendorQualityScore } from "./VendorQualityScore";
+import { getVendorCategoryName } from "@/lib/vendorCategories";
 
 interface VendorPipelineCardProps {
   vendor: VendorRecord;
@@ -56,6 +57,8 @@ export default function VendorPipelineCard({ vendor, isSelected, onSelect }: Ven
       </div>
 
       <div className="mt-4 grid gap-2 text-sm text-slate-600 sm:grid-cols-2">
+        <p>Category: {getVendorCategoryName(vendor.primaryCategory)}</p>
+        <p>State: {vendor.state || "—"}</p>
         <p>City: {vendor.city || "—"}</p>
         <p>Mobile: {vendor.mobile || "—"}</p>
         <p>Registration No: {vendorRegistrationNumber}</p>

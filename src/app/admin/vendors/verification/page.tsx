@@ -56,18 +56,18 @@ export default function VendorVerificationPage() {
 
   const stats = useMemo(() => {
     const pendingKyc = vendors.filter((vendor) => (vendor.verificationStatus || "Pending") === "Pending").length;
-    const pendingFssai = vendors.filter((vendor) => vendor.documents?.fssai == null).length;
-    const pendingGst = vendors.filter((vendor) => vendor.documents?.gst == null).length;
-    const pendingDocuments = vendors.filter((vendor) => !vendor.documents?.menuPdf || !vendor.documents?.kitchenPhotos?.length).length;
+    const pendingCoreDocuments = vendors.filter((vendor) => !vendor.documents?.logo).length;
+    const pendingPortfolio = vendors.filter((vendor) => !vendor.documents?.kitchenPhotos?.length && !vendor.documents?.foodPhotos?.length).length;
+    const docsRequested = vendors.filter((vendor) => (vendor.leadStage || "") === "Documents Pending").length;
     const approved = vendors.filter((vendor) => vendor.verificationStatus === "Approved").length;
     const rejected = vendors.filter((vendor) => vendor.verificationStatus === "Rejected").length;
     const expiredDocuments = vendors.filter((vendor) => vendor.nextFollowUpDate && vendor.nextFollowUpDate < new Date().toISOString().slice(0, 10)).length;
 
     return [
       { title: "Pending KYC", value: pendingKyc, details: "Awaiting review", accent: "orange" as const },
-      { title: "Pending FSSAI", value: pendingFssai, details: "Missing document", accent: "blue" as const },
-      { title: "Pending GST", value: pendingGst, details: "Missing document", accent: "violet" as const },
-      { title: "Pending Documents", value: pendingDocuments, details: "Uploads outstanding", accent: "rose" as const },
+      { title: "Missing Core Docs", value: pendingCoreDocuments, details: "Logo/profile missing", accent: "blue" as const },
+      { title: "Portfolio Missing", value: pendingPortfolio, details: "No showcase photos", accent: "violet" as const },
+      { title: "Docs Requested", value: docsRequested, details: "Awaiting re-upload", accent: "rose" as const },
       { title: "Approved", value: approved, details: "Ready for marketplace", accent: "emerald" as const },
       { title: "Rejected", value: rejected, details: "Needs follow-up", accent: "rose" as const },
       { title: "Expired Documents", value: expiredDocuments, details: "Needs refresh", accent: "blue" as const },

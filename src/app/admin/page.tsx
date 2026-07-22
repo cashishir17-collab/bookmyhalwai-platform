@@ -13,8 +13,12 @@ interface VendorRecord {
   id: string;
   businessName: string;
   ownerName: string;
+  primaryCategory?: string;
+  categories?: string[];
+  state?: string;
   city?: string;
   fssai?: string;
+  publicationStatus?: string;
   createdAt?: string | Date | { toDate?: () => Date } | null;
   verificationStatus?: string;
   rejectionReason?: string;

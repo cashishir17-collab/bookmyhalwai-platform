@@ -23,7 +23,7 @@ export default function BookingSummary({
       <h2 className="text-xl font-semibold text-slate-900">Booking Summary</h2>
       <div className="mt-5 space-y-4 text-sm text-slate-600">
         <div className="grid gap-2 sm:grid-cols-2">
-          <span className="font-medium text-slate-800">Caterer</span>
+          <span className="font-medium text-slate-800">Vendor</span>
           <span>{catererName}</span>
         </div>
         <div className="grid gap-2 sm:grid-cols-2">

@@ -39,7 +39,7 @@ export default function NewBookingPage({ searchParams }: { searchParams: Record<
           <div className="space-y-6">
             <BookingCheckout
               catererId={catererId}
-              catererName={catererId || "Selected Caterer"}
+              catererName={catererId || "Selected Vendor"}
               packageName={packageName}
               eventDate={eventDate}
               guests={guestsFromUrl}
@@ -53,8 +53,8 @@ export default function NewBookingPage({ searchParams }: { searchParams: Record<
               <h2 className="text-xl font-semibold text-slate-900">Quick summary</h2>
               <div className="grid gap-3 text-sm text-slate-600">
                 <div className="rounded-3xl bg-slate-50 p-4">
-                  <p className="text-slate-500">Caterer</p>
-                  <p className="mt-2 font-semibold text-slate-900">{catererId || "Selected Caterer"}</p>
+                  <p className="text-slate-500">Vendor</p>
+                  <p className="mt-2 font-semibold text-slate-900">{catererId || "Selected Vendor"}</p>
                 </div>
                 <div className="rounded-3xl bg-slate-50 p-4">
                   <p className="text-slate-500">Package</p>

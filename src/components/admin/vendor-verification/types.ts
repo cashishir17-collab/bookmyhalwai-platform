@@ -18,14 +18,26 @@ export interface VendorVerificationRecord {
   registrationNumber?: string;
   businessName?: string;
   ownerName?: string;
+  contactPerson?: string;
+  primaryCategory?: string;
+  categorySlug?: string;
+  categories?: string[];
+  serviceTypes?: string[];
+  categorySpecificDetails?: Record<string, unknown>;
   city?: string;
+  state?: string;
+  serviceLocations?: string[];
   mobile?: string;
   whatsapp?: string;
   email?: string;
   address?: string;
   googleMapsLink?: string;
+  description?: string;
+  startingPrice?: number;
+  gstNumber?: string;
   profileCompletion?: number;
   verificationStatus?: string;
+  publicationStatus?: string;
   leadStage?: string;
   qualityScore?: number;
   createdAt?: unknown;
@@ -43,6 +55,7 @@ export interface VendorVerificationRecord {
     menuPdf?: string | null;
     fssai?: string | null;
     gst?: string | null;
+    license?: string | null;
     pan?: string | null;
   };
   bank?: {
