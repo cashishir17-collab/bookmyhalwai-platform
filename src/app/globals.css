@@ -490,3 +490,21 @@ select:focus-visible {
     letter-spacing: -0.018em;
   }
 }
+
+@media print {
+  header,
+  footer,
+  .quotation-print-shell > :not(.mx-auto) {
+    display: none !important;
+  }
+
+  .quotation-print-shell {
+    background: #fff !important;
+    padding: 0 !important;
+  }
+
+  .quotation-print-shell * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

@@ -28,7 +28,8 @@ export default function Header() {
     ...(!isSales ? [{ label: "Bookings", href: isVendor ? "/vendor/bookings" : "/customer/bookings" }] : []),
     ...(isVendor
       ? [
-          { label: "Menus", href: "/vendor/menus" },
+          { label: "Catalogue", href: "/vendor/catalogue" },
+          { label: "Quotations", href: "/vendor/quotations" },
           { label: "Calendar", href: "/vendor/calendar" },
           { label: "Reviews", href: "/vendor/reviews" },
         ]

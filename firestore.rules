@@ -61,7 +61,107 @@ service cloud.firestore {
     match /enquiries/{enquiryId} {
       allow create: if signedIn() && role() == 'customer' && request.resource.data.customerId == request.auth.uid;
       allow read: if admin() || (signedIn() && (resource.data.customerId == request.auth.uid || resource.data.vendorOwnerId == request.auth.uid));
-      allow update: if admin() || (signedIn() && (resource.data.customerId == request.auth.uid || resource.data.vendorOwnerId == request.auth.uid));
+      allow update: if admin()
+        || (signedIn()
+          && resource.data.vendorOwnerId == request.auth.uid
+          && request.resource.data.customerId == resource.data.customerId
+          && request.resource.data.vendorId == resource.data.vendorId
+          && request.resource.data.vendorOwnerId == resource.data.vendorOwnerId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'quoteId', 'quoteReference', 'quoteAmount', 'quoteMessage',
+            'quoteValidity', 'quoteShareToken', 'status', 'quotedAt',
+            'updatedAt', 'auditTrail'
+          ]))
+        || (signedIn()
+          && resource.data.customerId == request.auth.uid
+          && request.resource.data.customerId == resource.data.customerId
+          && request.resource.data.vendorId == resource.data.vendorId
+          && request.resource.data.vendorOwnerId == resource.data.vendorOwnerId
+          && request.resource.data.status in ['Accepted', 'Revision Requested']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'updatedAt', 'auditTrail'
+          ]));
+      allow delete: if admin();
+    }
+
+    // EventOS Release 1 foundation. Catalogue records remain vendor-private;
+    // customer-facing quotation snapshots contain only the approved scope used
+    // for that specific offer.
+    match /catalogueItems/{itemId} {
+      allow read: if admin() || (signedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && ownsVendor(request.resource.data.vendorId)
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.status in ['DRAFT', 'PUBLISHED'];
+      allow update: if admin()
+        || (signedIn()
+          && resource.data.ownerId == request.auth.uid
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.vendorId == resource.data.vendorId
+          && request.resource.data.schemaVersion == 1
+          && request.resource.data.status in ['DRAFT', 'PUBLISHED', 'ARCHIVED']);
+      allow delete: if admin()
+        || (signedIn()
+          && resource.data.ownerId == request.auth.uid
+          && resource.data.status == 'DRAFT');
+    }
+
+    match /quotations/{quotationId} {
+      allow read: if admin()
+        || (signedIn() && resource.data.ownerId == request.auth.uid)
+        || (signedIn() && resource.data.customerId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && ownsVendor(request.resource.data.vendorId)
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.currentVersionNumber == 1
+        && request.resource.data.status in ['DRAFT', 'SENT'];
+      allow update: if admin()
+        || (signedIn()
+          && resource.data.ownerId == request.auth.uid
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.vendorId == resource.data.vendorId
+          && request.resource.data.customerId == resource.data.customerId
+          && request.resource.data.status in ['DRAFT', 'SENT', 'REVOKED']);
+      allow delete: if admin();
+
+      match /versions/{versionId} {
+        allow read: if admin()
+          || (signedIn() && get(/databases/$(database)/documents/quotations/$(quotationId)).data.ownerId == request.auth.uid)
+          || (signedIn() && get(/databases/$(database)/documents/quotations/$(quotationId)).data.customerId == request.auth.uid);
+        allow create: if signedIn()
+          && request.resource.data.ownerId == request.auth.uid
+          && ownsVendor(request.resource.data.vendorId)
+          && request.resource.data.quotationId == quotationId
+          && request.resource.data.immutable == true
+          && !exists(/databases/$(database)/documents/quotations/$(quotationId)/versions/$(versionId));
+        // Sent/draft versions are immutable evidence. A revision creates a new
+        // version document rather than editing the original snapshot.
+        allow update, delete: if false;
+      }
+    }
+
+    match /publicQuotationSnapshots/{shareToken} {
+      allow get: if resource.data.active == true
+        && resource.data.status == 'SENT'
+        && resource.data.expiresAt > request.time;
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && ownsVendor(request.resource.data.vendorId)
+        && request.resource.data.status == 'SENT'
+        && request.resource.data.active == true
+        && request.resource.data.expiresAt > request.time;
+      allow update: if admin()
+        || (signedIn()
+          && resource.data.ownerId == request.auth.uid
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.vendorId == resource.data.vendorId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'active', 'status', 'revokedAt'
+          ])
+          && request.resource.data.status == 'REVOKED');
       allow delete: if admin();
     }
     match /users/{userId} {

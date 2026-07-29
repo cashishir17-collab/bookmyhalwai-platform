@@ -128,11 +128,12 @@ export default function VendorDashboardPage() {
         <div className="section-shell rounded-[2rem] p-8">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#0F172A]">Vendor Operations Center</p>
           <h1 className="mt-2 text-3xl font-semibold text-slate-900">Welcome back, {user?.displayName || "vendor"}</h1>
-          <p className="mt-4 max-w-3xl text-base leading-7 text-slate-600">Keep bookings moving, manage your premium profile, and track customer enquiries from one streamlined workspace.</p>
+          <p className="mt-4 max-w-3xl text-base leading-7 text-slate-600">Keep bookings moving, publish rate cards, and turn customer enquiries into accurate, professional quotations from one workspace.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/vendor/bookings" className="btn btn-primary btn-md type-button">Review Bookings</Link>
-            <Link href="/vendor/enquiries" className="btn btn-outline btn-md type-button">Enquiries & Quotations</Link>
-            <Link href="/vendor/menus" className="rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-[#0F172A]">Update Menus</Link>
+            <Link href="/vendor/enquiries" className="btn btn-outline btn-md type-button">Customer Leads</Link>
+            <Link href="/vendor/quotations" className="rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-[#0F172A]">Quotation Studio</Link>
+            <Link href="/vendor/catalogue" className="rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-[#0F172A]">Service Catalogue</Link>
             <Link href="/vendor/reviews" className="rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-[#0F172A]">View Reviews</Link>
             <Link href="/vendor/calendar" className="rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-[#0F172A]">Manage Availability</Link>
             <Link href="/vendor/support" className="rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-[#0F172A]">Support</Link>
@@ -210,7 +211,7 @@ export default function VendorDashboardPage() {
               <div className="h-2.5 rounded-full bg-[#0F172A]" style={{ width: `${completionPercent}%` }} />
             </div>
             <div className="mt-4 flex flex-wrap gap-3">
-              <Link href="/vendor/menus" className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700">Upload menu</Link>
+              <Link href="/vendor/catalogue" className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700">Publish rate card</Link>
               <Link href="/vendor/register" className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700">Update documents</Link>
             </div>
           </div>
