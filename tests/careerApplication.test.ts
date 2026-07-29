@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   formatApplicationReference,
   MAX_RESUME_SIZE_BYTES,
+  sanitizeResumeFileName,
   validateResume,
 } from "../src/lib/careerApplication.ts";
 
@@ -66,3 +67,10 @@ test("formats a traceable application reference", () => {
   );
 });
 
+test("sanitizes résumé names for a private storage path", () => {
+  assert.equal(
+    sanitizeResumeFileName("Shishir Singhal – Résumé (Final).pdf"),
+    "Shishir-Singhal-Resume-Final-.pdf",
+  );
+  assert.equal(sanitizeResumeFileName("..."), "resume.pdf");
+});

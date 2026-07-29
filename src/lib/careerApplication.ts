@@ -44,3 +44,14 @@ export function formatApplicationReference(date: Date, suffix: string) {
   return `BMH-CAR-${datePart}-${safeSuffix.padEnd(6, "0")}`;
 }
 
+export function sanitizeResumeFileName(fileName: string) {
+  const normalized = fileName
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9._-]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^\.+/, "")
+    .slice(0, 120);
+
+  return normalized || "resume.pdf";
+}

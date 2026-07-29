@@ -282,6 +282,76 @@ service cloud.firestore {
         && request.resource.data.status == resource.data.status);
       allow delete: if admin();
     }
+    match /careerApplications/{applicationId} {
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'schemaVersion', 'applicationReference', 'fullName', 'email',
+          'phone', 'whatsapp', 'city', 'state', 'roleAppliedFor',
+          'department', 'employmentType', 'workPreference',
+          'willingToRelocate', 'noticePeriod', 'experience',
+          'currentOrganization', 'currentDesignation',
+          'highestQualification', 'currentCtc', 'expectedCtc', 'skills',
+          'linkedInUrl', 'portfolioUrl', 'motivation', 'resumeName',
+          'resumeOriginalName', 'resumePath', 'resumeSize',
+          'resumeContentType', 'status', 'consent', 'source',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'schemaVersion', 'applicationReference', 'fullName', 'email',
+          'phone', 'city', 'state', 'roleAppliedFor', 'department',
+          'employmentType', 'workPreference', 'willingToRelocate',
+          'noticePeriod', 'experience', 'highestQualification',
+          'expectedCtc', 'skills', 'motivation', 'resumeName',
+          'resumePath', 'resumeSize', 'resumeContentType', 'status',
+          'consent', 'source', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.status == 'New'
+        && request.resource.data.consent == true
+        && request.resource.data.source == 'Careers Page'
+        && request.resource.data.applicationReference is string
+        && request.resource.data.applicationReference.size() <= 40
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.fullName.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 160
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 7
+        && request.resource.data.phone.size() <= 20
+        && request.resource.data.city is string
+        && request.resource.data.city.size() >= 2
+        && request.resource.data.city.size() <= 80
+        && request.resource.data.state is string
+        && request.resource.data.state.size() >= 2
+        && request.resource.data.state.size() <= 80
+        && request.resource.data.roleAppliedFor is string
+        && request.resource.data.roleAppliedFor.size() >= 2
+        && request.resource.data.roleAppliedFor.size() <= 100
+        && request.resource.data.skills is string
+        && request.resource.data.skills.size() >= 10
+        && request.resource.data.skills.size() <= 800
+        && request.resource.data.motivation is string
+        && request.resource.data.motivation.size() >= 40
+        && request.resource.data.motivation.size() <= 2000
+        && request.resource.data.resumeName is string
+        && request.resource.data.resumeName.size() > 4
+        && request.resource.data.resumeName.size() <= 120
+        && request.resource.data.resumePath
+          == 'career-resumes/' + applicationId + '/' + request.resource.data.resumeName
+        && request.resource.data.resumeSize is int
+        && request.resource.data.resumeSize > 0
+        && request.resource.data.resumeSize < 2097152
+        && request.resource.data.resumeContentType in [
+          'application/pdf',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'application/octet-stream'
+        ]
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow read, update, delete: if admin();
+    }
     match /bookings/{bookingId} {
       allow create: if signedIn() && role() == 'customer' && request.resource.data.customerId == request.auth.uid;
       allow read, update: if admin() || (signedIn() && resource.data.customerId == request.auth.uid) || ownsVendor(resource.data.vendorId);
