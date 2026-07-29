@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { ref, uploadBytes } from "firebase/storage";
 import {
   CheckCircle2,
   FileText,
@@ -11,8 +13,10 @@ import {
 } from "lucide-react";
 import {
   MAX_RESUME_SIZE_BYTES,
+  sanitizeResumeFileName,
   validateResume,
 } from "@/lib/careerApplication";
+import { db, storage } from "@/lib/firebase";
 
 type SubmissionState =
   | { kind: "idle"; message: "" }
@@ -76,6 +80,15 @@ export default function CareerApplicationForm() {
       return;
     }
 
+    if (!db || !storage) {
+      setSubmission({
+        kind: "error",
+        message:
+          "Applications are temporarily unavailable. Please try again shortly.",
+      });
+      return;
+    }
+
     setSubmission({ kind: "idle", message: "" });
     setIsSubmitting(true);
 
@@ -87,6 +100,7 @@ export default function CareerApplicationForm() {
       const payload = (await response.json()) as {
         message?: string;
         reference?: string;
+        applicationId?: string;
       };
 
       if (!response.ok) {
@@ -99,13 +113,73 @@ export default function CareerApplicationForm() {
         return;
       }
 
+      if (!payload.applicationId || !payload.reference) {
+        setSubmission({
+          kind: "error",
+          message:
+            "We could not prepare your application. Please try again.",
+        });
+        return;
+      }
+
+      const resumeName = sanitizeResumeFileName(selectedResume.name);
+      const resumePath = `career-resumes/${payload.applicationId}/${resumeName}`;
+      await uploadBytes(ref(storage, resumePath), selectedResume, {
+        contentType: selectedResume.type,
+        customMetadata: {
+          applicationReference: payload.reference,
+        },
+      });
+
+      const readField = (name: string) => {
+        const value = formData.get(name);
+        return typeof value === "string" ? value.trim() : "";
+      };
+
+      await setDoc(doc(db, "careerApplications", payload.applicationId), {
+        schemaVersion: 1,
+        applicationReference: payload.reference,
+        fullName: readField("fullName"),
+        email: readField("email"),
+        phone: readField("phone"),
+        whatsapp: readField("whatsapp"),
+        city: readField("city"),
+        state: readField("state"),
+        roleAppliedFor: readField("roleAppliedFor"),
+        department: readField("department"),
+        employmentType: readField("employmentType"),
+        workPreference: readField("workPreference"),
+        willingToRelocate: readField("willingToRelocate"),
+        noticePeriod: readField("noticePeriod"),
+        experience: readField("experience"),
+        currentOrganization: readField("currentOrganization"),
+        currentDesignation: readField("currentDesignation"),
+        highestQualification: readField("highestQualification"),
+        currentCtc: readField("currentCtc"),
+        expectedCtc: readField("expectedCtc"),
+        skills: readField("skills"),
+        linkedInUrl: readField("linkedInUrl"),
+        portfolioUrl: readField("portfolioUrl"),
+        motivation: readField("motivation"),
+        resumeName,
+        resumeOriginalName: selectedResume.name.slice(0, 180),
+        resumePath,
+        resumeSize: selectedResume.size,
+        resumeContentType:
+          selectedResume.type || "application/octet-stream",
+        status: "New",
+        consent: true,
+        source: "Careers Page",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
       formElement.reset();
       setResume(null);
       setSubmission({
         kind: "success",
         message:
-          payload.message ||
-          "Your application has been received. Our team will review it.",
+          "Your application and résumé have been received. Our team will review your profile and contact you if it aligns with a current requirement.",
         reference: payload.reference || "",
       });
     } catch {
@@ -596,4 +670,3 @@ export default function CareerApplicationForm() {
     </section>
   );
 }
-
