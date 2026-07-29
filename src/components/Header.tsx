@@ -11,6 +11,7 @@ const navItems = [
   { label: "Locations", href: "/locations" },
   { label: "How It Works", href: "/how-it-works" },
   { label: "Utsav Saathi", href: "/#utsav-saathi" },
+  { label: "Careers", href: "/careers" },
   { label: "For Partners", href: "/vendor/register" },
 ];
 

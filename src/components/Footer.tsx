@@ -16,6 +16,7 @@ const linkGroups = [
     title: "Company",
     links: [
       { label: "About", href: "/about" },
+      { label: "Careers", href: "/careers" },
       { label: "Support", href: "/support" },
       { label: "Vendor Onboarding", href: "/vendor/register" },
     ],

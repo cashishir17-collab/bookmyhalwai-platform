@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 const sections = [
   {
     "heading": "1. Information collected",
-    "body": "We may collect names, phone numbers, email addresses, location, event requirements, business profiles, identity or licence documents, uploaded media, login records, support messages and device or usage information."
+    "body": "We may collect names, phone numbers, email addresses, location, event requirements, business profiles, identity or licence documents, uploaded media, login records, support messages, career application details, résumés and device or usage information."
   },
   {
     "heading": "2. How information is used",
@@ -37,6 +37,10 @@ const sections = [
   {
     "heading": "8. Updates and contact",
     "body": "This Policy may be updated when features, service providers or laws change. The effective date above identifies the current version. Privacy requests may be submitted through Contact or Support."
+  },
+  {
+    "heading": "9. Recruitment information",
+    "body": "Career application details and résumés are used only to assess candidates, communicate about opportunities, maintain recruitment records and meet legal obligations. Access is limited to authorised recruitment personnel and service providers supporting the application process. Candidates may request correction or deletion through Contact or Support, subject to lawful retention requirements."
   }
 ];
 
@@ -46,7 +50,7 @@ export default function LegalPage() {
       <article className="section-shell mx-auto max-w-4xl rounded-[2rem] p-6 sm:p-10">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#B7791F]">Legal</p>
         <h1 className="mt-3 font-serif text-4xl font-semibold text-[#0B1830]">Privacy Policy</h1>
-        <p className="mt-3 text-sm text-slate-500">Effective date: 16 July 2026</p>
+        <p className="mt-3 text-sm text-slate-500">Effective date: 29 July 2026</p>
         <p className="mt-6 text-base leading-8 text-slate-700">This Privacy Policy explains how BookMyHalwai collects, uses, shares and protects personal information across its website and partner application.</p>
         <div className="mt-8 space-y-8">
           {sections.map((section) => (
